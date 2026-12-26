@@ -1,6 +1,6 @@
 # makefile.os2 - GCC/EMX makefile for GAME-SDL-PUZZLE-54321 under ArcaOS
 #
-# Requires SDL2, SDL2_image from ANPM/RPM.
+# Requires the SDL3 for OS/2 build tree (SDL3, SDL3_image), see SDL3DIR.
 # Usage: make -f makefile.os2
 #        make -f makefile.os2 clean
 #
@@ -10,6 +10,7 @@
 
 SHELL   = sh
 CC      = g++
+SDL3DIR ?= ../../LIBs/LIB-SDL3
 CODE    = code
 ARCH    = OS2
 BUILD   = Release/bin/$(ARCH)
@@ -28,7 +29,7 @@ CFLAGS  = -Wall -O2 -Zomf -Zhigh-mem \
           -I $(CODE) \
           $(OS2FIX) \
           -include $(CODE)/sdl2compat.h \
-          $(shell sdl2-config --cflags)
+          -mstackrealign -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include
 
 export EMXOMFLD_TYPE    = WLINK
 export EMXOMFLD_LINKER  = wl.exe
@@ -36,7 +37,7 @@ export EMXOMFLD_PRELINK = 0
 export EMXOMFLD_SYSTEM  = os2v2_pm
 
 LDFLAGS = -Zomf -Zhigh-mem -Zmap -Zstack 0x10000
-LIBS    = C:/usr/lib/SDL2main.a $(shell sdl2-config --libs) -lSDL2_image -lm
+LIBS    = $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/package/out/sdl3.a -lm
 
 SRCS = \
     $(CODE)/cube.cpp \
@@ -79,7 +80,10 @@ DATA_PEGS   = $(patsubst data/%.peg,$(DATA)/%.peg,$(PEG_FILES))
 HLP_FILES   = $(wildcard data/*.hlp)
 DATA_HLPS   = $(patsubst data/%.hlp,$(DATA)/%.hlp,$(HLP_FILES))
 
-all: $(TARGET) $(DATA_IMGS) $(DATA_PEGS) $(DATA_HLPS)
+all: $(TARGET) $(DATA_IMGS) $(DATA_PEGS) $(DATA_HLPS) dlls
+
+dlls: $(TARGET)
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(BUILD)/
 
 $(TARGET): $(OBJS)
 	-@mkdir -p $(BUILD)

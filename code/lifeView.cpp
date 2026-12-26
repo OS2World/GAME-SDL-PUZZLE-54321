@@ -1,5 +1,9 @@
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "font.h"
     #include "soundDev.h"
@@ -23,8 +27,8 @@
         {
             delete font;
 
-            ::SDL_FreeSurface( this->dead );
-            ::SDL_FreeSurface( this->alive );
+            ::SDL_DestroySurface( this->dead );
+            ::SDL_DestroySurface( this->alive );
         }
         void
         NKlein_54321::LifeView::redraw( void )

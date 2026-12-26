@@ -1,7 +1,11 @@
     #include <assert.h>
     #include <string.h>
     #include <math.h>
-    #include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
     #include "soundDev.h"
 
     #ifndef M_PI
@@ -13,22 +17,13 @@
             SDL_AudioSpec desired;
 
             desired.freq = FREQ;
-            desired.format = AUDIO_S16SYS;
+            desired.format = SDL_AUDIO_S16;
             desired.channels = 1;
-            desired.samples = ( FREQ >> 6 );
-            desired.callback = SoundDev::callbackTrampoline;
-            desired.userdata = this;
-            if ( ::SDL_OpenAudio( &desired, &this->spec ) < 0 ) {
-                this->opened = false;
-            } else {
-                if ( this->spec.freq != FREQ
-                || this->spec.format != AUDIO_S16SYS ) {
-                    ::SDL_CloseAudio();
-                    this->opened = false;
-                } else {
-                    this->opened = true;
-                }
-            }
+            this->stream = ::SDL_OpenAudioDeviceStream(
+                    SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &desired,
+                    SoundDev::callbackTrampoline, this
+                );
+            this->opened = ( this->stream != 0 );
 
         if ( this->opened ) {
                 this->dingLen = 0;
@@ -71,8 +66,7 @@
         NKlein_54321::SoundDev::~SoundDev( void )
         {
             if ( this->opened ) {
-                ::SDL_PauseAudio( 1 );
-                ::SDL_CloseAudio();
+                ::SDL_DestroyAudioStream( this->stream );
             }
 
             delete[] this->currentBuf;
@@ -80,7 +74,7 @@
         void
         NKlein_54321::SoundDev::play( Uint8* buffer, unsigned int len )
         {
-            ::SDL_PauseAudio( 1 );
+            ::SDL_LockAudioStream( this->stream );
 
             delete[] this->currentBuf;
 
@@ -90,7 +84,8 @@
             this->currentPtr = this->currentBuf;
             this->currentLen = len;
 
-            ::SDL_PauseAudio( 0 );
+            ::SDL_UnlockAudioStream( this->stream );
+            ::SDL_ResumeAudioStreamDevice( this->stream );
         }
         void
         NKlein_54321::SoundDev::ding( void )
@@ -113,20 +108,25 @@
 
                 stream += copyLen;
                 len -= copyLen;
-            } else {
-                ::SDL_PauseAudio( 1 );
             }
 
             if ( len > 0 ) {
                 ::memset( stream, 0, len );
             }
         }
-        void
+        void SDLCALL
         NKlein_54321::SoundDev::callbackTrampoline(
-                void* userData, Uint8* stream, int len
+                void* userData, SDL_AudioStream* stream, int additional, int total
             )
         {
             assert( userData != 0 );
             SoundDev* dev = (SoundDev*)userData;
-            dev->callback( stream, len );
+            Uint8 chunk[ 1024 ];
+
+            while ( additional > 0 ) {
+                int len = additional > (int)sizeof( chunk ) ? (int)sizeof( chunk ) : additional;
+                dev->callback( chunk, len );
+                ::SDL_PutAudioStreamData( stream, chunk, len );
+                additional -= len;
+            }
         }

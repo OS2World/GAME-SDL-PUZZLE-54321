@@ -1,4 +1,8 @@
-    #include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
     #include "sdl2compat.h"
 
     static SDL_Renderer* s_renderer = 0;
@@ -14,7 +18,7 @@
         SDL_Texture* tex = SDL_CreateTextureFromSurface(s_renderer, surf);
         if (tex) {
             SDL_RenderClear(s_renderer);
-            SDL_RenderCopy(s_renderer, tex, NULL, NULL);
+            SDL_RenderTexture(s_renderer, tex, NULL, NULL);
             SDL_DestroyTexture(tex);
         }
         SDL_RenderPresent(s_renderer);

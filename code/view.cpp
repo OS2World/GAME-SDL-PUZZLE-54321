@@ -1,6 +1,10 @@
     #include <assert.h>
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "soundDev.h"
     #include "view.h"
@@ -55,8 +59,7 @@
                 help( 0 )
         {
             if ( this->screen != 0 ) {
-                SDL_PixelFormat* fmt = this->screen->format;
-                this->bgColor = SDL_MapRGB( fmt, 0, 0, 0 );
+                this->bgColor = SDL_MapSurfaceRGB( this->screen, 0, 0, 0 );
             }
 
                 this->sidebar = ::IMG_Load( "../../data/panel.png" );
@@ -77,18 +80,18 @@
         }
         NKlein_54321::View::~View( void )
         {
-                ::SDL_FreeSurface( this->losing );
-                ::SDL_FreeSurface( this->victory );
-                ::SDL_FreeSurface( this->helpButton[ 1 ] );
-                ::SDL_FreeSurface( this->helpButton[ 0 ] );
-                ::SDL_FreeSurface( this->actButton[ 1 ] );
-                ::SDL_FreeSurface( this->actButton[ 0 ] );
-                ::SDL_FreeSurface( this->setButton[ 1 ] );
-                ::SDL_FreeSurface( this->setButton[ 0 ] );
-                ::SDL_FreeSurface( this->dimButton[ 1 ] );
-                ::SDL_FreeSurface( this->dimButton[ 0 ] );
-                ::SDL_FreeSurface( this->overlay );
-                ::SDL_FreeSurface( this->sidebar );
+                ::SDL_DestroySurface( this->losing );
+                ::SDL_DestroySurface( this->victory );
+                ::SDL_DestroySurface( this->helpButton[ 1 ] );
+                ::SDL_DestroySurface( this->helpButton[ 0 ] );
+                ::SDL_DestroySurface( this->actButton[ 1 ] );
+                ::SDL_DestroySurface( this->actButton[ 0 ] );
+                ::SDL_DestroySurface( this->setButton[ 1 ] );
+                ::SDL_DestroySurface( this->setButton[ 0 ] );
+                ::SDL_DestroySurface( this->dimButton[ 1 ] );
+                ::SDL_DestroySurface( this->dimButton[ 0 ] );
+                ::SDL_DestroySurface( this->overlay );
+                ::SDL_DestroySurface( this->sidebar );
         }
         void
         NKlein_54321::View::reset( void )
@@ -157,7 +160,7 @@
                             control->newGame();
                         } else if ( ii == BACK ) {
                             SDL_Event change;
-                            change.type = SDL_USEREVENT;
+                            change.type = SDL_EVENT_USER;
                             change.user.code = -1;
                             ::SDL_PushEvent( &change );
                         } else if ( ii == HELP ) {
@@ -258,7 +261,7 @@
                 rect.y = 0;
                 rect.w = 600;
                 rect.h = 600;
-                ::SDL_FillRect( this->screen, 0, this->bgColor );
+                ::SDL_FillSurfaceRect( this->screen, 0, this->bgColor );
                 if ( this->sidebar != 0 ) {
                     rect.x = SIDEBAR_X;
                     rect.y = SIDEBAR_Y;

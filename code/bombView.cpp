@@ -1,5 +1,9 @@
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "font.h"
     #include "soundDev.h"
@@ -27,10 +31,10 @@
         {
             delete this->font;
 
-            ::SDL_FreeSurface( this->bomb );
-            ::SDL_FreeSurface( this->flagged );
-            ::SDL_FreeSurface( this->uncovered );
-            ::SDL_FreeSurface( this->covered );
+            ::SDL_DestroySurface( this->bomb );
+            ::SDL_DestroySurface( this->flagged );
+            ::SDL_DestroySurface( this->uncovered );
+            ::SDL_DestroySurface( this->covered );
         }
         void
         NKlein_54321::BombSquadView::redraw( void )

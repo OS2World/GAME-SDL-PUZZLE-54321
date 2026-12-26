@@ -1,6 +1,10 @@
     #include <assert.h>
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "soundDev.h"
     #include "view.h"
@@ -28,13 +32,13 @@
         NKlein_54321::MainMenuView::~MainMenuView( void )
         {
                 for ( unsigned int ii=0; ii < MAX_GAME; ++ii ) {
-                    ::SDL_FreeSurface( this->logos[ ii ] );
+                    ::SDL_DestroySurface( this->logos[ ii ] );
                 }
-                ::SDL_FreeSurface( this->quitButton[ 1 ] );
-                ::SDL_FreeSurface( this->quitButton[ 0 ] );
-                ::SDL_FreeSurface( this->overlay );
-                ::SDL_FreeSurface( this->backdrop );
-                ::SDL_FreeSurface( this->sidebar );
+                ::SDL_DestroySurface( this->quitButton[ 1 ] );
+                ::SDL_DestroySurface( this->quitButton[ 0 ] );
+                ::SDL_DestroySurface( this->overlay );
+                ::SDL_DestroySurface( this->backdrop );
+                ::SDL_DestroySurface( this->sidebar );
         }
         void
         NKlein_54321::MainMenuView::redraw( void ) const
@@ -110,7 +114,7 @@
                 }
                 if ( hitQuit ) {
                         SDL_Event quit;
-                        quit.type = SDL_QUIT;
+                        quit.type = SDL_EVENT_QUIT;
                         ::SDL_PushEvent( &quit );
                 }
             }

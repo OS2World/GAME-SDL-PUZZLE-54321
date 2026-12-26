@@ -1,5 +1,15 @@
 # 54321 — Five Games in Four Dimensions
 
+## 1.0.2001.11.16 Release 3 (SDL3)
+
+* This version uses SDL 3 instead of SDL 2. The DLLs it needs are in the release zip; the
+  kLIBC runtime (`libcn0`, `libgcc1`) must be installed. Where this file still says SDL2
+  below, it describes the earlier release.
+* SDL3 for OS/2 is still an alpha port. Building needs the SDL3 tree in `LIBs/LIB-SDL3`
+  next to this repository (see the makefile, `SDL3DIR`).
+* Tried only in an ArcaOS virtual machine.
+
+
 **54321** is five games in four-, three-, or two-dimensions for one player.
 It takes five classic two-dimensional puzzle games and extends them into
 three and four dimensions.

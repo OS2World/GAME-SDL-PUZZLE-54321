@@ -4,7 +4,11 @@ namespace NKlein_54321 {
 };
 int __counter = 0;
 int __wonCount = 0;
-    #include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
     #include "cube.h"
     #include "font.h"
     #include "soundDev.h"

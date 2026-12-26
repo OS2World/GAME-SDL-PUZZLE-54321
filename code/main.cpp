@@ -1,7 +1,13 @@
     #include <stdio.h>
     #include <stdlib.h>
     #include <unistd.h>
-    #include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+#include "sdl3_window_compat.h"
+#include "sdl3_render_compat.h"
     #include "cube.h"
     #include "font.h"
     #include "soundDev.h"
@@ -33,33 +39,22 @@
                 unsigned int initFlags = 0;
                 initFlags |= SDL_INIT_VIDEO;
                 initFlags |= SDL_INIT_AUDIO;
-                if ( ::SDL_Init( initFlags ) < 0 ) {
+                if ( ! ::SDL_Init( initFlags ) ) {
                     fprintf( stdout, "Failed to init SDL: %s\n", ::SDL_GetError() );
                     return __LINE__;
                 }
-                SDL_Window* window = ::SDL_CreateWindow(
-                        "54321 v1.0.2001.11.16",
-                        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                        800, 600,
-                        SDL_WINDOW_SHOWN
+                SDL_Window* window = CompatCreateWindow(
+                        "54321 v1.0.2001.11.16", 800, 600, argc <= 1, 0
                     );
-                if ( argc <= 1 && window != 0 ) {
-                    ::SDL_SetWindowFullscreen( window, SDL_WINDOW_FULLSCREEN_DESKTOP );
-                }
                 SDL_Renderer* renderer = 0;
                 if ( window != 0 ) {
-                    renderer = ::SDL_CreateRenderer( window, -1,
-                            SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC );
-                    if ( renderer == 0 ) {
-                        renderer = ::SDL_CreateRenderer( window, -1,
-                                SDL_RENDERER_SOFTWARE );
-                    }
+                    renderer = CompatCreateRenderer( window );
                 }
                 if ( renderer != 0 ) {
-                    ::SDL_RenderSetLogicalSize( renderer, 800, 600 );
+                    ::SDL_SetRenderLogicalPresentation( renderer, 800, 600, SDL_LOGICAL_PRESENTATION_LETTERBOX );
                 }
-                SDL_Surface* screen = ::SDL_CreateRGBSurface(
-                        0, 800, 600, 24, 0, 0, 0, 0
+                SDL_Surface* screen = ::SDL_CreateSurface(
+                        800, 600, SDL_PIXELFORMAT_RGB24
                     );
 
                 if ( window == 0 || renderer == 0 || screen == 0 ) {
@@ -82,7 +77,7 @@
             NKlein_54321::Controller* controller = 0;
 
             SDL_Event change;
-            change.type = SDL_USEREVENT;
+            change.type = SDL_EVENT_USER;
             change.user.code = -1;
             ::SDL_PushEvent( &change );
 
@@ -91,15 +86,16 @@
                 SDL_Event event;
 
                 while ( ! done && ::SDL_WaitEvent( &event ) ) {
+                    ::SDL_ConvertEventToRenderCoordinates( renderer, &event );
                     switch ( event.type ) {
-                    case SDL_MOUSEBUTTONDOWN:
-                    case SDL_MOUSEBUTTONUP:
+                    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                    case SDL_EVENT_MOUSE_BUTTON_UP:
                             if ( controller != 0 ) {
-                                bool isMouseUp = ( event.type == SDL_MOUSEBUTTONUP );
+                                bool isMouseUp = ( event.type == SDL_EVENT_MOUSE_BUTTON_UP );
                                 unsigned int xx = event.button.x;
                                 unsigned int yy = event.button.y;
                                 unsigned int buttonNumber = event.button.button;
-                                unsigned int mask = KMOD_GUI | KMOD_SHIFT;
+                                unsigned int mask = SDL_KMOD_GUI | SDL_KMOD_SHIFT;
 
                                 if ( ( ::SDL_GetModState() & mask ) != 0 ) {
                                     ++buttonNumber;
@@ -110,7 +106,7 @@
                                     );
                             }
                         break;
-                    case SDL_USEREVENT:
+                    case SDL_EVENT_USER:
                         delete controller;
                         switch ( event.user.code ) {
                                 case NKlein_54321::MainMenuView::MAX_GAME:
@@ -151,13 +147,13 @@
                         }
                         break;
                 #ifndef NDEBUG
-                    case SDL_KEYUP:
-                            if ( event.key.keysym.sym == SDLK_COMMA ) {
+                    case SDL_EVENT_KEY_UP:
+                            if ( event.key.key == SDLK_COMMA ) {
                                 SDL_SaveBMP( screen, "../../screengrab.bmp" );
                             }
                         break;
                 #endif
-                    case SDL_QUIT:
+                    case SDL_EVENT_QUIT:
                         done = true;
                         break;
                     }
@@ -166,7 +162,7 @@
             delete controller;
             delete soundDev;
 
-                ::SDL_FreeSurface( screen );
+                ::SDL_DestroySurface( screen );
                 ::SDL_DestroyRenderer( renderer );
                 ::SDL_DestroyWindow( window );
                 ::SDL_Quit();

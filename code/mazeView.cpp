@@ -1,5 +1,9 @@
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "soundDev.h"
     #include "view.h"
@@ -29,14 +33,14 @@
         NKlein_54321::MazeView::~MazeView( void )
         {
                 for ( unsigned int ii=2*NKlein_54321::Cube::DIMENSIONS; ii > 0 ; --ii ) {
-                    ::SDL_FreeSurface( this->walls[ ii-1 ] );
+                    ::SDL_DestroySurface( this->walls[ ii-1 ] );
                 }
 
-            ::SDL_FreeSurface( this->amHere );
-            ::SDL_FreeSurface( this->finishHere );
+            ::SDL_DestroySurface( this->amHere );
+            ::SDL_DestroySurface( this->finishHere );
 
-            ::SDL_FreeSurface( this->base[ 1 ] );
-            ::SDL_FreeSurface( this->base[ 0 ] );
+            ::SDL_DestroySurface( this->base[ 1 ] );
+            ::SDL_DestroySurface( this->base[ 0 ] );
         }
         void
         NKlein_54321::MazeView::redraw( void )

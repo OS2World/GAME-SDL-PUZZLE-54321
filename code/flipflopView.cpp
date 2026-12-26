@@ -1,5 +1,9 @@
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "soundDev.h"
     #include "view.h"
@@ -18,8 +22,8 @@
         }
         NKlein_54321::FlipFlopView::~FlipFlopView( void )
         {
-            ::SDL_FreeSurface( this->off );
-            ::SDL_FreeSurface( this->on );
+            ::SDL_DestroySurface( this->off );
+            ::SDL_DestroySurface( this->on );
         }
         void
         NKlein_54321::FlipFlopView::redraw( void )

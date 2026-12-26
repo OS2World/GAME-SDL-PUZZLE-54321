@@ -1,5 +1,9 @@
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include <assert.h>
     #include <stdarg.h>
     #include "font.h"
@@ -87,7 +91,7 @@
         NKlein_54321::Font::~Font( void )
         {
             if ( this->image != 0 ) {
-                ::SDL_FreeSurface( this->image );
+                ::SDL_DestroySurface( this->image );
             }
         }
         void

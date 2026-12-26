@@ -12,7 +12,11 @@
  * SDL_Surface to the renderer and presents it.
  */
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #ifdef __cplusplus
 extern "C" {

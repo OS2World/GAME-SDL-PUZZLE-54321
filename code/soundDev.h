@@ -17,11 +17,11 @@
                             void ding( void );
                     private:
                             void callback( Uint8* stream, int len );
-                            static void callbackTrampoline(
-                                    void* userData, Uint8* stream, int len
+                            static void SDLCALL callbackTrampoline(
+                                    void* userData, SDL_AudioStream* stream, int additional, int total
                                 );
                     private:
-                            SDL_AudioSpec spec;
+                            SDL_AudioStream* stream;
                             bool opened;
                             Uint8* currentBuf;
                             Uint8* currentPtr;

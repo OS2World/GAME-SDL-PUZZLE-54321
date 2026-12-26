@@ -1,6 +1,10 @@
     #include <assert.h>
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "font.h"
     #include "soundDev.h"
@@ -21,7 +25,7 @@
 
             this->centers = ::IMG_Load( "../../data/centers.png" );
             this->borders = ::IMG_Load( "../../data/borders.png" );
-            this->blank = ::SDL_MapRGB( this->screen->format, 0, 0, 0 );
+            this->blank = ::SDL_MapSurfaceRGB(this->screen, 0, 0, 0 );
 
             this->font = new Font();
         }
@@ -29,8 +33,8 @@
         {
             delete this->font;
 
-            ::SDL_FreeSurface( this->borders );
-            ::SDL_FreeSurface( this->centers );
+            ::SDL_DestroySurface( this->borders );
+            ::SDL_DestroySurface( this->centers );
         }
         void
         NKlein_54321::TileView::redraw( void )
@@ -110,7 +114,7 @@
 
                     ::SDL_BlitSurface( this->centers, &src, this->screen, &dst );
             } else {
-                    ::SDL_FillRect( this->screen, &dst, this->blank );
+                    ::SDL_FillSurfaceRect( this->screen, &dst, this->blank );
             }
 
             if ( update ) {

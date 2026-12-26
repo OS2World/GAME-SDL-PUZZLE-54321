@@ -1,6 +1,10 @@
     #include <assert.h>
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include "cube.h"
     #include "font.h"
     #include "soundDev.h"
@@ -30,10 +34,10 @@
         {
             delete this->font;
 
-            ::SDL_FreeSurface( this->selected );
-            ::SDL_FreeSurface( this->empty );
-            ::SDL_FreeSurface( this->hole );
-            ::SDL_FreeSurface( this->peg );
+            ::SDL_DestroySurface( this->selected );
+            ::SDL_DestroySurface( this->empty );
+            ::SDL_DestroySurface( this->hole );
+            ::SDL_DestroySurface( this->peg );
         }
         void
         NKlein_54321::PegView::redraw( void )

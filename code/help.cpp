@@ -1,6 +1,10 @@
     #include <assert.h>
-    #include <SDL.h>
-    #include <SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+    #include <SDL3/SDL.h>
+    #include <SDL3_image/SDL_image.h>
     #include <string.h>
     #include "cube.h"
     #include "soundDev.h"
@@ -21,10 +25,10 @@
             rect.w = 600;
             rect.h = 600;
 
-            ::SDL_FillRect(
+            ::SDL_FillSurfaceRect(
                     this->screen,
                     &rect,
-                    ::SDL_MapRGB( this->screen->format, 0, 0, 0 )
+                    ::SDL_MapSurfaceRGB(this->screen, 0, 0, 0 )
                 );
             ::SDL_UpdateRect( this->screen, 0, 0, 0, 0 );
 
@@ -109,10 +113,10 @@
                                 rect.w = ww;
                                 rect.h = hh;
 
-                                ::SDL_FillRect(
+                                ::SDL_FillSurfaceRect(
                                         this->screen,
                                         &rect,
-                                        ::SDL_MapRGB( this->screen->format, rr, gg, bb )
+                                        ::SDL_MapSurfaceRGB(this->screen, rr, gg, bb )
                                     );
                         } else if ( strncmp( buf, "text_center ", 12 ) == 0 ) {
                                 unsigned int xx;
@@ -152,7 +156,7 @@
                                     rect.y = yy;
 
                                     ::SDL_BlitSurface( img, 0, this->screen, &rect );
-                                    ::SDL_FreeSurface( img );
+                                    ::SDL_DestroySurface( img );
                                 }
                         } else if ( strncmp( buf, "subimage ", 9 ) == 0 ) {
                                 char base[ 256 ];
@@ -188,7 +192,7 @@
                                     rect.h = src.h;
 
                                     ::SDL_BlitSurface( img, &src, this->screen, &rect );
-                                    ::SDL_FreeSurface( img );
+                                    ::SDL_DestroySurface( img );
                                 }
                         } else if ( strncmp( buf, "button ", 7 ) == 0 ) {
                                 sscanf( &buf[ 7 ], "%s %u %u %u %u",
