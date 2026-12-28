@@ -86,6 +86,18 @@
                 SDL_Event event;
 
                 while ( ! done && ::SDL_WaitEvent( &event ) ) {
+                    // Alt+Enter toggles full screen
+                    if ( event.type == SDL_EVENT_KEY_DOWN && ( event.key.mod & SDL_KMOD_ALT )
+                        && ( event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER ) )
+                    {
+                        if ( ! event.key.repeat )
+                        {
+                            SDL_SetWindowFullscreen( window,
+                                !( SDL_GetWindowFlags( window ) & SDL_WINDOW_FULLSCREEN ) );
+                            SDL_SyncWindow( window );
+                        }
+                        continue;
+                    }
                     ::SDL_ConvertEventToRenderCoordinates( renderer, &event );
                     switch ( event.type ) {
                     case SDL_EVENT_MOUSE_BUTTON_DOWN:
